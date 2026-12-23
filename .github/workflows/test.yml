@@ -11,3 +11,27 @@ jobs:
           java-version: '17'
           cache: maven
       - run: mvn -B test
+
+  container:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: leave_db
+          MYSQL_USER: leave
+          MYSQL_PASSWORD: leave
+          MYSQL_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f Dockerfile.vercel -t leave-api .
+      - run: docker run -d --name app --network host -e PORT=8080 leave-api
+      - name: Smoke test
+        run: |
+          curl --retry 30 --retry-delay 3 --retry-all-errors -fsS "localhost:8080/api/leaves?employeeId=1" || { docker logs app; exit 1; }
+          curl -fsS -X POST localhost:8080/api/leaves -H "Content-Type: application/json" \
+            -d '{"employeeId":1,"startDate":"2027-01-10","endDate":"2027-01-12","reason":"Smoke test"}'

@@ -23,3 +23,12 @@ Create body: `{"employeeId":1,"startDate":"2027-01-10","endDate":"2027-01-12","r
 ## Known limitations
 - No authentication
 - Concurrent creates can bypass the overlap check
+
+## Deploy on Vercel
+Vercel builds `Dockerfile.vercel`. Set these environment variables to a hosted MySQL database:
+
+- `DB_URL` (format: `jdbc:mysql://HOST:PORT/DATABASE?sslMode=REQUIRED`)
+- `DB_USER`
+- `DB_PASSWORD`
+
+The API has no authentication, so use demo data only.
